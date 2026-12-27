@@ -1226,6 +1226,53 @@ describe("Bad input", () => {
   });
 });
 
+// NOTE: A `Date` of another realm (`vm`, an iframe, jsdom) has another prototype, in a browser and
+// Node alike.
+const foreignDate = (time: number): Date => {
+  const date = new Date(time);
+
+  Object.setPrototypeOf(date, { getTime: Date.prototype.getTime.bind(date) });
+
+  return date;
+};
+
+describe("Dates of another realm", () => {
+  it("should read a Date that isn't an instance of this realm's Date", () => {
+    expect(foreignDate(5)).not.toBeInstanceOf(Date);
+    expect(base(foreignDate(5)).valueOf()).toBe(5);
+    expect(base.utc(foreignDate(5)).valueOf()).toBe(5);
+    expect(base(5).add(1, "ms").valueOf()).toBe(base(foreignDate(5)).add(1, "ms").valueOf());
+  });
+
+  it("should read a Date made before a mock replaced Date", () => {
+    const Original = Date;
+    const before = new Original(5);
+
+    vi.stubGlobal("Date", class extends Original {});
+
+    const mocked = [base(before).valueOf(), base(new Date(7)).valueOf()];
+
+    // NOTE: Before the hooks: the nightly run's `afterEach` puts the real `Date` back, and removing
+    // the mock after it would bring its fake one back for the tests that follow.
+    vi.unstubAllGlobals();
+
+    expect(mocked).toEqual([5, 7]);
+  });
+
+  it("should be invalid, not throw, for what only looks like a Date", () => {
+    const throwing = {
+      [Symbol.toStringTag]: "Date",
+      getTime() {
+        throw new Error("no time");
+      },
+    };
+
+    expect(base(<Date>(<object>throwing)).isValid()).toBe(false);
+    expect(base(<Date>Object.create(Date.prototype)).isValid()).toBe(false);
+    expect(base(<Date>(<object>{ [Symbol.toStringTag]: "Date" })).isValid()).toBe(false);
+  });
+});
+
 describe("A factory passed to an array method", () => {
   const values = ["2024-01-01", "2024-02-02", "2024-03-03"];
   const expected = values.map((value) => dayjs(value).valueOf());

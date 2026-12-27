@@ -8230,3 +8230,26 @@ describe.runIf(isNode)("rules of another copy of yugajs", () => {
       expect(here.isRecurrence(value)).toBe(false);
   });
 });
+
+const dailyFrom2024 = (count: number) =>
+  yuga.recurrence({ frequency: "daily", count }, "2024-01-01");
+
+describe("frozen and compared rules", () => {
+  it("should query a frozen rule", () => {
+    expect(Object.freeze(dailyFrom2024(3)).all()).toHaveLength(3);
+    expect(
+      Object.freeze(dailyFrom2024(200_000)).between("2024-01-01", "2024-01-03")
+    ).not.toHaveLength(0);
+  });
+
+  it("should keep equal rules equal whichever was queried", () => {
+    const queried = dailyFrom2024(3);
+    const fresh = dailyFrom2024(3);
+
+    expect(queried.all()).toHaveLength(3);
+    // NOTE: The properties, as `isDeepStrictEqual` compares them: a rule is iterable, so
+    // `toStrictEqual` would compare its occurrences.
+    expect({ ...queried }).toStrictEqual({ ...fresh });
+    expect({ ...queried }).not.toStrictEqual({ ...dailyFrom2024(4) });
+  });
+});
