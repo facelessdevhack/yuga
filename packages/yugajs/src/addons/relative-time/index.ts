@@ -108,6 +108,8 @@ type Id = "relativeTime" | "diff";
  * Relative time, Day.js's `relativeTime` plugin: `fromNow`, `from`, `toNow` and `to`.
  *
  * ```ts
+ * const thresholds = [{ l: "s", r: 44, d: "second" as const }];
+ * const rounding = Math.floor;
  * yuga.with([relativeTime, { thresholds, rounding }]);
  * ```
  *
