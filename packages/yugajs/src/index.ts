@@ -1661,6 +1661,7 @@ declare namespace yuga {
       | "isoWeeks"
       | Lowercase<"isoWeek" | "isoWeeks">
       | Capitalize<"isoWeek" | "isoWeeks">
+      | Capitalize<Lowercase<"isoWeek" | "isoWeeks">>
       | Uppercase<"isoWeek" | "isoWeeks">;
 
     /**
