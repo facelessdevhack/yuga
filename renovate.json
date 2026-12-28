@@ -10,6 +10,16 @@
       "matchDatasources": ["docker"],
       "matchPackageNames": ["mcr.microsoft.com/playwright"],
       "minimumReleaseAgeBehaviour": "timestamp-optional"
+    },
+    {
+      "description": "The TypeScript versions that the published types are tested against stay old on purpose.",
+      "matchDepNames": ["typescript-5.0", "typescript-5.9", "typescript-6.0"],
+      "enabled": false
+    },
+    {
+      "description": "The codemod types the tree of jscodeshift's parser with it, which is Babel 7.",
+      "matchPackageNames": ["@babel/types"],
+      "allowedVersions": "<8"
     }
   ]
 }
